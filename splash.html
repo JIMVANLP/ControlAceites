@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantalla de Carga</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #fff; /* Fondo blanco o cambia según necesites */
+            font-family: Arial, sans-serif;
+        }
+        .splash-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+        }
+        .splash-container img {
+            width: 100%;
+            height: auto;
+            max-height: 80vh; /* Evita que la imagen ocupe toda la pantalla */
+            object-fit: contain; /* Ajusta la imagen sin deformarla */
+        }
+        .loading-text {
+            margin-top: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333; /* Color del texto */
+        }
+    </style>
+</head>
+<body>
+    <div class="splash-container">
+        <img src="assets/splashlogo.jpeg" alt="Logo">
+        <p class="loading-text">Loading...</p>
+    </div>
+</body>
+</html>

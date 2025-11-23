@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Salida de Aceite</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #2C3E50;
+        }
+
+        .card-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            width: 250px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .card:hover {
+            background-color: #ecf0f1;
+        }
+
+        .card.selected {
+            border: 2px solid #1ABC9C;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            color: #2C3E50;
+        }
+
+        .card p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            text-align: center;
+        }
+
+        .form-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .form-container button {
+            background: #1ABC9C;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .form-container button:hover {
+            background: #16A085;
+        }
+
+            /* 🔹 Contenedor para centrar y dar mejor diseño */
+    .tabla-container {
+        width: 100%;
+        max-width: 800px;
+        margin: 20px auto;
+        overflow-x: auto;
+        border-radius: 8px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        background: #fff;
+        padding: 10px;
+    }
+
+    /* 🔹 Estilos de la tabla */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+    }
+
+    /* 🔹 Encabezado */
+    thead {
+        background-color: #1ABC9C;
+        color: white;
+        font-weight: bold;
+    }
+
+    th, td {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    /* 🔹 Alternar colores de filas */
+    tbody tr:nth-child(odd) {
+        background-color: #f9f9f9;
+    }
+
+    tbody tr:hover {
+        background-color: #e6f7ff;
+        transition: 0.3s;
+    }
+
+    /* 🔹 Responsive */
+    @media (max-width: 600px) {
+        th, td {
+            padding: 8px;
+            font-size: 14px;
+        }
+    }
+    </style>
+</head>
+
+    <body>
+
+        <h1>Registrar Salida de Aceite</h1>
+    
+        <!-- Contenedor de cards con aceites -->
+        <div class="card-container" id="card-container"></div>
+    
+        <!-- Formulario para registrar la salida -->
+        <div class="form-container" id="form-container" style="display:none;">
+            <h2>Registrar Salida</h2><br>            
+            <form id="form-salida">
+                <h3>Cantidad</h3>
+                <div style="display: flex; align-items: center; gap: 5px;">
+                    <button type="button" onclick="cambiarCantidad(-5)">-5</button>                
+                    <input type="number" id="cantidad" placeholder="Cantidad" required min="0" value="0">                
+                    <button type="button" onclick="cambiarCantidad(5)">+5</button>
+                </div>
+                <input type="date" id="fecha" hidden>
+                
+                <!-- Selección de máquina -->
+                <select id="maquinaSeleccionada" required>
+                    <option value="">Seleccione una máquina</option>
+                </select>
+    
+                <button type="submit">Registrar Salida</button>
+            </form>
+            <button onclick="cancelarSalida()">Cancelar</button>
+        </div>
+    
+        <h2>Historial de Salidas</h2>
+        <div class="tabla-container">
+            <table id="historial-salidas">
+                <thead>
+                    <tr>
+                        <th>Fecha y Hora</th>
+                        <th>Aceite</th>
+                        <th>Cantidad</th>
+                        <th>Máquina</th> 
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    
+        <script>
+            let aceiteSeleccionado = null;
+    
+            function cargarAceites() {
+                fetch("http://localhost:3000/aceites")
+                    .then(response => response.json())
+                    .then(data => {
+                        let container = document.getElementById("card-container");
+                        container.innerHTML = "";
+    
+                        data.forEach(aceite => {
+                            let card = document.createElement("div");
+                            card.classList.add("card");
+                            card.setAttribute("data-id", aceite.id);
+                            card.innerHTML = `
+                                <h2>${aceite.nombre}</h2>
+                                <p>Tipo: ${aceite.tipo}</p>
+                                <p>Stock: ${aceite.stock}</p>
+                            `;
+                            card.addEventListener("click", () => seleccionarAceite(aceite));
+                            container.appendChild(card);
+                        });
+                    });
+            }
+    
+            function seleccionarAceite(aceite) {
+                if (aceiteSeleccionado) {
+                    aceiteSeleccionado.classList.remove("selected");
+                }
+    
+                aceiteSeleccionado = document.querySelector(`[data-id='${aceite.id}']`);
+                aceiteSeleccionado.classList.add("selected");
+    
+                document.getElementById("form-container").style.display = "block";
+            }
+    
+            function cancelarSalida() {
+                document.getElementById("form-container").style.display = "none";
+                if (aceiteSeleccionado) {
+                    aceiteSeleccionado.classList.remove("selected");
+                }
+            }
+    
+            //  Cargar máquinas desde el backend
+            function cargarMaquinas() {
+                fetch("http://localhost:3000/maquinas")
+                    .then(response => response.json())
+                    .then(maquinas => {
+                        const selectMaquina = document.getElementById("maquinaSeleccionada");
+                        selectMaquina.innerHTML = "<option value=''>Seleccione una máquina</option>";
+    
+                        maquinas.forEach(maquina => {
+                            selectMaquina.innerHTML += `<option value="${maquina.numero_maquina}">${maquina.numero_maquina}</option>`;
+                        });
+                    });
+            }
+            //  Registrar salida de aceite
+            document.getElementById("form-salida").addEventListener("submit", function(event) {
+                event.preventDefault();
+
+                if (!aceiteSeleccionado) {
+                    alert("Por favor, selecciona un aceite.");
+                    return;
+                }
+
+                const aceite_id = aceiteSeleccionado.getAttribute("data-id");
+                const cantidad = parseInt(document.getElementById("cantidad").value);
+                const maquina = document.getElementById("maquinaSeleccionada").value;
+
+                if (!maquina) {
+                    alert("Por favor, selecciona una máquina.");
+                    return;
+                }
+
+                // Generar la fecha y hora en el frontend
+                //const fechaHoraActual = new Date().toISOString().slice(0, 19).replace("T", " ");
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset()); // Ajusta la diferencia horaria
+                const fechaHoraActual = now.toISOString().slice(0, 19).replace("T", " ");
+
+                const data = { aceite_id, cantidad, maquina, fecha: fechaHoraActual }; // 🔹 Enviar fecha
+
+                fetch("http://localhost:3000/salidas", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    alert(result.message);
+                    cancelarSalida();
+                    cargarAceites();
+                    cargarHistorialSalidas();
+                })
+                .catch(error => {
+                    alert("Error al registrar la salida: " + error);
+                });
+            });
+
+    
+            function cambiarCantidad(valor) {
+                let cantidadInput = document.getElementById("cantidad");
+                let nuevaCantidad = parseInt(cantidadInput.value) + valor;
+                cantidadInput.value = nuevaCantidad < 1 ? 0 : nuevaCantidad;
+            }
+    
+            function cargarHistorialSalidas() {
+                fetch("http://localhost:3000/salidas")
+                    .then(response => response.json())
+                    .then(data => {
+                        let tabla = document.getElementById("historial-salidas").getElementsByTagName("tbody")[0];
+                        tabla.innerHTML = "";
+    
+                        data.forEach(salida => {
+                            let fila = tabla.insertRow();
+                            fila.innerHTML = `
+                                <td>${formatearFecha(salida.fecha)}</td>
+                                <td>${salida.aceite_nombre}</td>
+                                <td>${salida.cantidad}</td>
+                                <td>${salida.maquina}</td> <!-- 🔹 NUEVO -->
+                            `;
+                        });
+                    })
+                    .catch(error => {
+                        console.error("Error al cargar el historial de salidas:", error);
+                    });
+            }
+    
+            function formatearFecha(fecha) {
+                const fechaObj = new Date(fecha);
+                return fechaObj.toLocaleString("es-ES", {
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: false,
+                });
+            }
+    
+            document.addEventListener("DOMContentLoaded", function () {
+                const fechaInput = document.getElementById("fecha");
+                fechaInput.setAttribute("max", new Date().toISOString().split("T")[0]);
+                cargarAceites();
+                cargarMaquinas();  // 🔹 NUEVO
+                cargarHistorialSalidas();
+            });
+
+            
+    
+        </script>
+    
+    </body>
+    
+</html>

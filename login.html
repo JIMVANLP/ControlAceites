@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: url("assets/logo.jpg"); /* Usa la imagen como fondo */
+            background-repeat: repeat; /* Repite la imagen */
+            background-size: 100px 100px; /* Ajusta el tamaño de cada logo */
+            font-family: Arial, sans-serif;
+        }
+        .login-container {
+            background: rgba(255, 255, 255, 0.95); /* Un fondo semi-transparente */
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 400px;
+            text-align: center;
+        }
+        h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        input {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: blue;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: darkblue;
+        }
+    </style>
+    
+    
+</head>
+<body>
+    <div class="login-container">
+        <h2>Iniciar Sesión</h2>
+        <input type="text" placeholder="Usuario">
+        <input type="password" placeholder="Contraseña">
+        <button>Entrar</button>
+    </div>
+</body>
+
+<script>
+    document.querySelector("button").addEventListener("click", async () => {
+        const usuario = document.querySelector("input[type='text']").value;
+        const password = document.querySelector("input[type='password']").value;
+
+        const response = await fetch("http://localhost:3000/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ usuario, password }),
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            alert("Login exitoso");
+
+            if (data.rol === "admin") {
+                window.location.href = "admin.html"; // Página para administradores
+            } else {
+                window.location.href = "usuario.html"; // Página para usuarios normales
+            }
+        } else {
+            alert("Usuario o contraseña incorrectos");
+        }
+    });
+</script>
+
+
+</html>

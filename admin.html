@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #2C3E50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 15px;
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .menu a:hover {
+            background: #1A252F;
+        }
+
+        .menu a.active {
+            background: #1ABC9C;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2C3E50;
+        }
+
+        .btn {
+            background: #1ABC9C;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-left: 10px;
+        }
+
+        .btn:hover {
+            background: #16A085;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Asegurar que las celdas sean del mismo tamaño */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed; /* 🔹 Fuerza que todas las columnas tengan el mismo tamaño */
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            word-wrap: break-word; /* 🔹 Evita que el texto desborde */
+            white-space: nowrap; /* 🔹 Evita que el texto haga saltos de línea */
+            overflow: hidden; /* 🔹 Oculta el exceso de texto */
+            text-overflow: ellipsis; /* 🔹 Muestra "..." si el texto es demasiado largo */
+        }
+
+        /* Alinear el botón de "Agregar Usuario" a la derecha */
+        .header-usuarios {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-usuarios h2 {
+            color: #2C3E50;
+        }
+
+        .header-usuarios .btn {
+            margin-left: auto; /* 🔹 Empuja el botón hacia la derecha */
+        }
+
+
+        th {
+            background: #1ABC9C;
+            color: white;
+        }
+
+        .form-container {
+            display: none;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Admin Panel</h2>
+        <div class="menu">
+            <a href="#" id="tab-aceites" class="active" onclick="changeTab('aceites')"><i class="fa-solid fa-oil-can"></i> Aceites</a>
+            <a href="#" id="tab-graficos" onclick="changeTab('graficos')"><i class="fa-solid fa-chart-bar"></i> Gráficos</a>
+            <a href="#" id="tab-historial" onclick="changeTab('historial')"><i class="fa-solid fa-clock"></i> Historial</a>
+            <a href="#" id="tab-usuarios" onclick="changeTab('usuarios')"><i class="fa-solid fa-user-plus"></i> Usuarios</a>            
+            <a href="#" id="tab-maquinas" onclick="changeTab('maquinas')"><i class="fa-solid fa-tools"></i> Máquinas</a>            
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1 id="section-title">Aceites</h1>
+            <div>
+                <button class="btn" id="add-button" onclick="mostrarFormulario()">+ Agregar Nuevo</button>
+                <button class="btn" id="entrada-button" onclick="mostrarFormularioEntrada()">📥 Registrar Entrada</button>
+            </div>
+        </div>
+
+        <!-- Formulario para agregar aceites -->
+        <div id="form-container" style="display: none; padding: 20px; background: rgba(255, 255, 255, 0.9); border-radius: 10px; margin-bottom: 20px;">
+            <h2 id="form-title">Agregar Nuevo Aceite</h2>
+            <form id="form-aceite">
+                <input type="hidden" id="aceite-id">
+                <label>Nombre:</label>
+                <input type="text" id="nombre" required>
+                <label>Tipo:</label>
+                <input type="text" id="tipo" required>
+                <label>Stock:</label>
+                <input type="number" id="stock" required>
+                <button type="submit" class="btn">Guardar</button>
+                <button type="button" class="btn" onclick="cerrarFormulario()" style="background: red;">Cancelar</button>
+            </form>
+        </div>
+
+        <!-- Formulario para registrar entrada de aceite -->
+        <div id="form-entrada-container" class="form-container">
+            <h2>Registrar Entrada de Aceite</h2>
+            <form id="form-entrada">
+                <label>Selecciona Aceite:</label>
+                <select id="aceite-list" required></select>
+                
+                <label>Fecha de Entrada:</label>
+                <input type="date" id="fecha" required>
+                
+                <label>Cantidad:</label>
+                <input type="number" id="cantidad" required>
+                
+                <label>Costo:</label>
+                <input type="number" id="costo" required>
+
+                <button type="submit" class="btn">Registrar</button>
+                <button type="button" class="btn" onclick="cerrarFormularioEntrada()" style="background: red;">Cancelar</button>
+            </form>
+        </div>
+
+        <div id="aceites" class="section active">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Stock</th>
+                    </tr>
+                </thead>
+                <tbody id="aceites-list"></tbody>
+            </table>
+        </div>
+
+        <div id="usuarios" class="section">
+            
+            
+            <div class="header-usuarios">            
+                <button class="btn" onclick="mostrarFormularioUsuario()">+ Agregar Usuario</button>
+            </div>
+            <div id="form-usuario-container" class="form-container">
+                <h2>Agregar Nuevo Usuario</h2>
+                <form id="form-usuario">
+                    <label for="usuario">Nombre de Usuario:</label>
+                    <input type="text" id="usuario-nombre" name="usuario" required>
+                
+                    <label for="password">Contraseña:</label>
+                    <input type="password" id="usuario-password" name="password" required>
+                
+                    <label for="rol">Rol:</label>
+                    <select id="rol" name="rol" required>
+                        <option value="usuario">Usuario</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                    <button type="submit" class="btn">Guardar</button>
+                    <button type="button" class="btn" onclick="cerrarFormularioUsuario()" style="background: red;">Cancelar</button>
+                </form>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Rol</th>
+                    </tr>
+                </thead>
+                <tbody id="usuarios-list"></tbody>
+            </table>
+        </div>
+
+        <div id="maquinas" class="section">
+            <div class="header-usuarios">
+                <button class="btn" onclick="mostrarFormularioMaquina()">+ Agregar Máquina</button>
+            </div>
+        
+            <div id="form-maquina-container" class="form-container">
+                <h2>Agregar Nueva Máquina</h2>
+                <form id="form-maquina">
+                    <label for="maquina-nombre">Nombre de la Máquina:</label>
+                    <input type="text" id="maquina-nombre" required>
+        
+                    <label for="numero-maquina">Número de Máquina:</label>
+                    <input type="text" id="numero-maquina" required>
+        
+                    <button type="submit" class="btn">Guardar</button>
+                    <button type="button" class="btn" onclick="cerrarFormularioMaquina()" style="background: red;">Cancelar</button>
+                </form>
+            </div>
+        
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Número de Máquina</th>
+                    </tr>
+                </thead>
+                <tbody id="maquinas-list"></tbody>
+            </table>
+        </div>
+
+                <!-- 🔹 Sección de Gráficos (Inicialmente Oculta) -->
+        <div id="graficos" class="section" style="display: none;">
+            <h2>Consumo de Aceite</h2>
+            <div class="filtros-container">
+                <label>Desde: <input type="date" id="fechaInicio"></label>
+                <label>Hasta: <input type="date" id="fechaFin"></label>
+                <label>Tipo de Aceite:
+                    <select id="filtroAceite">
+                        <option value="">Todos</option>
+                    </select>
+                </label>
+                <label>Máquina:
+                    <select id="filtroMaquina">
+                        <option value="">Todas</option>
+                    </select>
+                </label>
+                <label>Tipo de Gráfica:
+                    <select id="tipoGrafica" onchange="actualizarGrafica()">
+                        <option value="aceite">Consumo por Tipo de Aceite</option>
+                        <option value="maquina">Consumo por Máquina</option>
+                    </select>
+                </label>                
+                <button onclick="actualizarGrafica()">Aplicar Filtros</button>
+            </div>
+
+            <!-- 🔹 Canvas para el gráfico -->
+            <canvas id="graficaConsumo" width="400" height="200"></canvas>
+         </div>
+
+         <!-- 🔹 Sección de Historial de Consumo -->
+        <div id="historial" class="section" style="display: none;">
+            <h2>Historial de Consumo</h2>
+            
+            <div class="filtros-container">
+                <label>Desde: <input type="date" id="histFechaInicio"></label>
+                <label>Hasta: <input type="date" id="histFechaFin"></label>
+                <label>Tipo de Aceite:
+                    <select id="histFiltroAceite">
+                        <option value="">Todos</option>
+                    </select>
+                </label>
+                <label>Máquina:
+                    <select id="histFiltroMaquina">
+                        <option value="">Todas</option>
+                    </select>
+                </label>
+                <button onclick="actualizarHistorial()">Aplicar Filtros</button>
+            </div>
+
+            <!-- 🔹 Tabla para mostrar el historial -->
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo de Aceite</th>
+                        <th>Máquina</th>
+                        <th>Cantidad (L)</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaHistorial">
+                    <!-- Aquí se insertarán los datos dinámicamente -->
+                </tbody>
+            </table>
+
+
+                            <!-- 🔹 Tabla de Entradas de Aceite -->
+        <h2>Entradas de Aceite</h2>
+        <table id="tablaEntradas">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo de Aceite</th>
+                    <th>Cantidad</th>
+                    <th>Costo</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="2"><strong>Total</strong></td>
+                    <td id="totalCantidad"></td>
+                    <td id="totalCosto"></td>
+                </tr>
+            </tfoot>
+        </table>    
+        </div>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        function changeTab(tabName) {
+                // Ocultar todas las secciones
+                document.querySelectorAll(".section").forEach(section => {
+                    section.style.display = "none";  // Oculta la sección completamente
+                });
+
+                // Quitar la clase "active" de todas las pestañas del menú
+                document.querySelectorAll(".menu a").forEach(tab => {
+                    tab.classList.remove("active");
+                });
+
+                // Mostrar solo la sección seleccionada
+                document.getElementById(tabName).style.display = "block";
+
+                // Activar la pestaña en el menú
+                document.getElementById("tab-" + tabName).classList.add("active");
+
+                // Actualizar el título de la sección
+                const sectionTitles = {
+                    aceites: "Aceites",
+                    graficos: "Gráficos",
+                    historial: "Historial",
+                    usuarios: "Gestión de Usuarios",
+                    maquinas: "Gestión de Máquinas"
+                };
+                document.getElementById("section-title").innerText = sectionTitles[tabName] || "";
+
+                // Mostrar u ocultar botones específicos de cada sección
+                if (tabName === "aceites") {
+                    document.getElementById("add-button").style.display = "inline-block";
+                    document.getElementById("entrada-button").style.display = "inline-block";
+                } else {
+                    document.getElementById("add-button").style.display = "none";
+                    document.getElementById("entrada-button").style.display = "none";
+                }
+
+                // Cargar datos específicos de cada sección
+                if (tabName === "aceites") cargarAceites();
+                if (tabName === "usuarios") cargarUsuarios();
+                if (tabName === "maquinas") cargarMaquinas();
+                if (tabName === "graficos") {cargarDatosGrafica();cargarOpcionesFiltros();}
+                if (tabName === "historial") cargarHistorial();                
+            }
+
+
+        function cargarAceites() {
+            fetch("http://localhost:3000/aceites")
+                .then(response => response.json())
+                .then(data => {
+                    let tableBody = document.getElementById("aceites-list");
+                    tableBody.innerHTML = "";
+                    let select = document.getElementById("aceite-list");
+                    select.innerHTML = "<option value=''>Seleccione un aceite</option>";
+                    
+                    data.forEach(aceite => {
+                        tableBody.innerHTML += `<tr><td>${aceite.id}</td><td>${aceite.nombre}</td><td>${aceite.tipo}</td><td>${aceite.stock}</td></tr>`;
+                        select.innerHTML += `<option value="${aceite.id}">${aceite.nombre}</option>`;
+                    });
+                });
+        }
+
+        function mostrarFormulario() {
+            document.getElementById("form-title").innerText = "Agregar Nuevo Aceite";
+            document.getElementById("form-container").style.display = "block";
+        }
+        function cerrarFormulario() {
+            document.getElementById("form-container").style.display = "none";
+        }
+
+        function mostrarFormularioEntrada() {
+            document.getElementById("form-entrada-container").style.display = "block";
+        }
+
+        function cerrarFormularioEntrada() {
+            document.getElementById("form-entrada-container").style.display = "none";
+        }
+
+        document.getElementById("form-aceite").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const id = document.getElementById("aceite-id").value;
+            const nombre = document.getElementById("nombre").value;
+            const tipo = document.getElementById("tipo").value;
+            const stock = document.getElementById("stock").value;
+            const method = id ? "PUT" : "POST";
+            const url = id ? `http://localhost:3000/aceites/${id}` : "http://localhost:3000/aceites";
+            fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nombre, tipo, stock }) })
+                .then(response => response.json())
+                .then(data => { alert(data.message); cerrarFormulario(); cargarAceites(); })
+                .catch(error => console.error("Error:", error));
+        });
+
+        document.getElementById("form-entrada").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        // Obtener los valores del formulario
+        const aceite_id = document.getElementById("aceite-list").value;
+        const cantidad = document.getElementById("cantidad").value;
+        const costo = document.getElementById("costo").value;
+        const fecha = document.getElementById("fecha").value;
+
+        // Validar campos
+        if (!aceite_id || !cantidad || !costo || !fecha) {
+            alert("Todos los campos son obligatorios");
+            return;
+        }
+
+        // Enviar los datos al backend para registrar la entrada
+        fetch("http://localhost:3000/entradas", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                aceite_id: aceite_id,
+                cantidad: cantidad,
+                costo: costo,
+                fecha: fecha,
+            }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                alert(data.message); // Notificar éxito
+                document.getElementById("form-entrada").reset(); // Limpiar formulario
+                cerrarFormularioEntrada(); // Cerrar el formulario
+            } else {
+                alert("Hubo un error al registrar la entrada.");
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Error en el servidor.");
+        });
+    });
+     cargarAceites();
+
+     // usuarios
+     function mostrarFormularioUsuario() {
+         document.getElementById("form-usuario-container").style.display = "block";
+        }
+
+        function cerrarFormularioUsuario() {
+            document.getElementById("form-usuario-container").style.display = "none";
+        }
+
+        function cargarUsuarios() {
+            fetch("http://localhost:3000/usuarios")
+                .then(response => response.json())
+                .then(data => {
+                    let tableBody = document.getElementById("usuarios-list");
+                    tableBody.innerHTML = "";
+
+                    data.forEach(usuario => {
+                        tableBody.innerHTML += `
+                            <tr>
+                                <td>${usuario.id}</td>
+                                <td>${usuario.usuario}</td>
+                                <td>${usuario.rol}</td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(error => console.error("Error al cargar usuarios:", error));
+        }
+
+        document.getElementById("form-usuario").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const usuario = document.getElementById("usuario-nombre").value;            
+            const password = document.getElementById("usuario-password").value;
+            const rol = document.getElementById("rol").value;
+
+            fetch("http://localhost:3000/usuarios", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ usuario, password, rol })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                cerrarFormularioUsuario();
+                cargarUsuarios();
+            })
+            .catch(error => console.error("Error al agregar usuario:", error));
+        });
+
+        cargarUsuarios();
+
+        // maquinas
+
+        function mostrarFormularioMaquina() {
+            document.getElementById("form-maquina-container").style.display = "block";
+        }
+
+        function cerrarFormularioMaquina() {
+            document.getElementById("form-maquina-container").style.display = "none";
+        }
+
+        function cargarMaquinas() {
+            fetch("http://localhost:3000/maquinas")
+                .then(response => response.json())
+                .then(data => {
+                    let tableBody = document.getElementById("maquinas-list");
+                    tableBody.innerHTML = "";
+
+                    data.forEach(maquina => {
+                        tableBody.innerHTML += `
+                            <tr>
+                                <td>${maquina.id}</td>
+                                <td>${maquina.nombre}</td>
+                                <td>${maquina.numero_maquina}</td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(error => console.error("Error al cargar máquinas:", error));
+        }
+
+        document.getElementById("form-maquina").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const nombre = document.getElementById("maquina-nombre").value;
+            const numero_maquina = document.getElementById("numero-maquina").value;
+
+            fetch("http://localhost:3000/maquinas", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ nombre, numero_maquina })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                cerrarFormularioMaquina();
+                cargarMaquinas();
+            })
+            .catch(error => console.error("Error al agregar máquina:", error));
+        });
+
+        cargarMaquinas();
+
+        // Gráficos
+        let grafica;
+
+        async function cargarDatosGrafica() {
+    // Obtener valores de los filtros
+    const fechaInicio = document.getElementById("fechaInicio").value;
+    const fechaFin = document.getElementById("fechaFin").value;
+    const aceite = document.getElementById("filtroAceite").value;
+    const maquina = document.getElementById("filtroMaquina").value;
+    const tipoGrafica = document.getElementById("tipoGrafica").value; // Aceite o Máquina
+
+    // Construir la URL con los parámetros de filtro
+    let url = `http://localhost:3000/grafico-consumo?modo=${tipoGrafica}&`; // 🔹 Agregar "modo"
+    if (fechaInicio) url += `fechaInicio=${fechaInicio}&`;
+    if (fechaFin) url += `fechaFin=${fechaFin}&`;
+    if (aceite && tipoGrafica === "aceite") url += `aceite=${aceite}&`; // Filtrar solo si es aceite
+    if (maquina && tipoGrafica === "maquina") url += `maquina=${maquina}&`; // Filtrar solo si es máquina
+
+    // Hacer la petición al backend
+    const response = await fetch(url);
+    const data = await response.json();
+
+    let etiquetas = [];
+    let valores = [];
+    let tituloGrafica = "";
+
+    if (tipoGrafica === "aceite") {
+        etiquetas = data.map(d => d.tipo_aceite);
+        valores = data.map(d => d.total_consumo);
+        tituloGrafica = "Consumo de Aceite por Tipo";
+    } else if (tipoGrafica === "maquina") {
+        etiquetas = data.map(d => d.maquina);
+        valores = data.map(d => d.total_consumo);
+        tituloGrafica = "Consumo de Aceite por Máquina";
+    }
+
+    // Si ya hay una gráfica, destruirla antes de crear otra
+    if (grafica) grafica.destroy();
+
+    // Crear la nueva gráfica
+    const ctx = document.getElementById("graficaConsumo").getContext("2d");
+    grafica = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: etiquetas,
+            datasets: [{
+                label: tituloGrafica,
+                data: valores,
+                backgroundColor: "rgba(75, 192, 192, 0.6)",
+                borderColor: "rgba(75, 192, 192, 1)",
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+    }
+
+
+        function actualizarGrafica() {
+            cargarDatosGrafica();
+        }
+
+        // Llamar a la función para cargar los datos iniciales
+        document.addEventListener("DOMContentLoaded", () => {
+            cargarDatosGrafica();
+            cargarOpcionesFiltros();
+        });
+
+        async function cargarOpcionesFiltros() {
+        // Obtener tipos de aceite
+        const resAceites = await fetch("http://localhost:3000/aceites");
+        const aceites = await resAceites.json();
+
+        const filtroAceite = document.getElementById("filtroAceite");
+        filtroAceite.innerHTML = `<option value="">Todos</option>`; // Reiniciar opciones
+
+        // Usar Set para evitar duplicados
+        const tiposAceiteUnicos = new Set(aceites.map(a => a.tipo));
+        tiposAceiteUnicos.forEach(tipo => {
+            filtroAceite.innerHTML += `<option value="${tipo}">${tipo}</option>`;
+        });
+
+        // Obtener máquinas
+        const resMaquinas = await fetch("http://localhost:3000/maquinas");
+        const maquinas = await resMaquinas.json();
+
+        const filtroMaquina = document.getElementById("filtroMaquina");
+        filtroMaquina.innerHTML = `<option value="">Todas</option>`; // Reiniciar opciones
+
+        // Usar Set para evitar duplicados
+        const maquinasUnicas = new Set(maquinas.map(m => m.numero_maquina));
+        maquinasUnicas.forEach(numero => {
+            filtroMaquina.innerHTML += `<option value="${numero}">${numero}</option>`;
+        });
+        }
+
+        //// Historial
+
+            async function cargarHistorial() {
+            // Obtener valores de los filtros
+            const fechaInicio = document.getElementById("histFechaInicio").value;
+            const fechaFin = document.getElementById("histFechaFin").value;
+            const aceite = document.getElementById("histFiltroAceite").value;
+            const maquina = document.getElementById("histFiltroMaquina").value;
+
+            // Construir la URL con los parámetros de filtro
+            let url = `http://localhost:3000/historial-consumo?`;
+            if (fechaInicio) url += `fechaInicio=${fechaInicio}&`;
+            if (fechaFin) url += `fechaFin=${fechaFin}&`;
+            if (aceite) url += `aceite=${aceite}&`;
+            if (maquina) url += `maquina=${maquina}&`;
+
+            // Hacer la petición al backend
+            const response = await fetch(url);
+            const data = await response.json();
+
+            console.log("Historial recibido:", data); // 🔹 Para verificar los datos en la consola
+
+            // Obtener la tabla y vaciarla antes de insertar nuevos datos
+            const tabla = document.getElementById("tablaHistorial");
+            tabla.innerHTML = ""; // Limpiar tabla
+
+            // Insertar filas en la tabla con los datos obtenidos
+            data.forEach(registro => {
+                let fila = `
+                    <tr>
+                        <td>${registro.fecha.split("T")[0]}</td>
+                        <td>${registro.tipo_aceite}</td>
+                        <td>${registro.maquina}</td>
+                        <td>${registro.cantidad}</td>
+                    </tr>
+                `;
+                tabla.innerHTML += fila;
+            });
+        }
+
+        // Función para actualizar la tabla con los filtros aplicados
+        function actualizarHistorial() {
+            cargarHistorial();
+            cargarHistorialEntradas();
+            
+        }
+
+        // Llamar a la función cuando se abra la pestaña de historial
+        document.addEventListener("DOMContentLoaded", () => {
+            cargarHistorial();
+            cargarHistorialEntradas();           
+        });
+
+        // Cargar opciones de filtros (aceites y máquinas) evitando duplicados
+        async function cargarOpcionesFiltrosHistorial() {
+            // Obtener tipos de aceite
+            const resAceites = await fetch("http://localhost:3000/aceites");
+            const aceites = await resAceites.json();
+
+            const filtroAceite = document.getElementById("histFiltroAceite");
+            filtroAceite.innerHTML = `<option value="">Todos</option>`; // Reiniciar opciones
+
+            // Usar Set para evitar duplicados
+            const tiposAceiteUnicos = new Set(aceites.map(a => a.tipo));
+            tiposAceiteUnicos.forEach(tipo => {
+                filtroAceite.innerHTML += `<option value="${tipo}">${tipo}</option>`;
+            });
+
+            // Obtener máquinas
+            const resMaquinas = await fetch("http://localhost:3000/maquinas");
+            const maquinas = await resMaquinas.json();
+
+            const filtroMaquina = document.getElementById("histFiltroMaquina");
+            filtroMaquina.innerHTML = `<option value="">Todas</option>`; // Reiniciar opciones
+
+            // Usar Set para evitar duplicados
+            const maquinasUnicas = new Set(maquinas.map(m => m.numero_maquina));
+            maquinasUnicas.forEach(numero => {
+                filtroMaquina.innerHTML += `<option value="${numero}">${numero}</option>`;
+            });
+        }
+
+
+        async function cargarHistorialEntradas() {
+        // Obtener filtros
+        const fechaInicio = document.getElementById("fechaInicio").value;
+        const fechaFin = document.getElementById("fechaFin").value;
+        const aceite = document.getElementById("filtroAceite").value;
+
+        // Construir la URL con los filtros
+        let url = `http://localhost:3000/historial-entradas?`;
+        if (fechaInicio) url += `fechaInicio=${fechaInicio}&`;
+        if (fechaFin) url += `fechaFin=${fechaFin}&`;
+        if (aceite) url += `aceite=${aceite}&`;
+
+        // Hacer la petición al backend
+        const response = await fetch(url);
+        const data = await response.json();
+
+        // Obtener el tbody de la tabla
+        const tbody = document.querySelector("#tablaEntradas tbody");
+        tbody.innerHTML = ""; // Limpiar tabla antes de cargar datos
+
+        let totalCantidad = 0;
+        let totalCosto = 0;
+
+        // Agregar filas con los datos obtenidos
+        data.forEach(entrada => {
+            let costoNumerico = parseFloat(entrada.costo) || 0;  // 🔹 Asegurar conversión a número
+            const fila = document.createElement("tr");
+            fila.innerHTML = `
+                <td>${entrada.fecha.split("T")[0]}</td>  <!-- 🔹 Eliminar la parte de la hora -->
+                <td>${entrada.tipo_aceite}</td>
+                <td>${entrada.cantidad}</td>
+                <td>$${costoNumerico.toFixed(2)}</td>  <!-- 🔹 Asegurar que sea número -->
+            `;
+            tbody.appendChild(fila);
+
+            // Acumular totales
+            totalCantidad += parseFloat(entrada.cantidad) || 0; // 🔹 También asegurar que sea número
+            totalCosto += costoNumerico;
+        });
+
+        // Mostrar totales en el pie de la tabla
+        document.getElementById("totalCantidad").innerText = totalCantidad;
+        document.getElementById("totalCosto").innerText = `$${totalCosto.toFixed(2)}`;
+    }
+
+    </script>    
+
+</body>
+</html>

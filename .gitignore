@@ -1,0 +1,32 @@
+# Build results
+bin/
+obj/
+
+# Visual Studio settings
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# MonoDevelop files
+*.userprefs
+
+# Include NuGet packages but keep restore information
+*.nupkg
+packages/
+*.nuspec
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.cache
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# modules of electron
+node_modules/
